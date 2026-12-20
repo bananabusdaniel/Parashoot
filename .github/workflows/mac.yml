@@ -1,0 +1,134 @@
+name: Build ParaShoot for Mac
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: Voice runtimes
+        type: choice
+        default: standard
+        options: [standard, full]
+      publish_preview:
+        description: Publish a Standard preview from main to GitHub Releases
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      FLAVOR: ${{ inputs.flavor || 'standard' }}
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          architecture: arm64
+      - name: Check public files and build the Mac app
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$FLAVOR" != standard && "${{ inputs.publish_preview }}" == true ]]; then
+            echo "Preview publication requires the Standard build." >&2
+            exit 1
+          fi
+          python3 scripts/check_public.py
+          export PARASHOOT_PYTHON="$(command -v python3)"
+          make dmg FLAVOR="$FLAVOR"
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' packaging/Info.plist)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd "dist/$FLAVOR"
+          image="ParaShoot-$version-$FLAVOR-arm64-dev.dmg"
+          shasum -a 256 -c "$image.sha256"
+          mount="$(mktemp -d "$RUNNER_TEMP/preview.XXXXXXXX")"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$image"
+          trap 'hdiutil detach "$mount"' EXIT
+          codesign --verify --deep --strict "$mount/ParaShoot.app"
+          [[ "$(readlink "$mount/Applications")" == /Applications ]]
+          [[ -s "$mount/ParaShoot.app/Contents/Resources/ParaShootService-licenses.txt" ]]
+          if [[ -n "$(find "$mount/ParaShoot.app" \
+            \( -name '.env*' -o -name 'service-token*' -o -name '*.p12' -o -name '*.p8' \
+               -o -name '*.key' -o -name '*.jsonl*' -o -name 'ParaShoot-build.*' \) -print)" ]]; then
+            echo "Unexpected private file in app bundle." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ParaShoot-${{ env.FLAVOR }}-arm64-dev
+          path: |
+            dist/${{ env.FLAVOR }}/ParaShoot-${{ steps.package.outputs.version }}-${{ env.FLAVOR }}-arm64-dev.dmg
+            dist/${{ env.FLAVOR }}/ParaShoot-${{ steps.package.outputs.version }}-${{ env.FLAVOR }}-arm64-dev.dmg.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  preview:
+    needs: package
+    # Only a deliberate release commit or a manual Standard preview can publish.
+    if: >-
+      github.repository == 'bananabusdaniel/Parachute' &&
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' &&
+        github.event.head_commit.message == 'Release ParaShoot 0.2.2 preview' &&
+        needs.package.outputs.version == '0.2.2') ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish_preview && inputs.flavor == 'standard'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: preview-${{ needs.package.outputs.version }}
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ParaShoot-standard-arm64-dev
+          path: candidate
+      - name: Verify the exact image, then create a prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          image="ParaShoot-$VERSION-standard-arm64-dev.dmg"
+          tag="v$VERSION-preview"
+          cd candidate
+          for file in "$image" "$image.sha256"; do
+            [[ -f "$file" && -s "$file" && ! -L "$file" ]]
+          done
+          sha256sum "$image" | cmp - "$image.sha256"
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          **Standard developer preview for Apple Silicon · macOS 14.2+**
+
+          Download the .dmg, open it, drag ParaShoot to Applications and eject the disk image. Open ParaShoot and use the waveform menu to test English and Hebrew and copy the Skydive instructions. Press Control + Option + J for speech input.
+
+          The app is ad-hoc signed. This preview has no Apple notarization and macOS may block it. If blocked, use the [source build instructions](https://github.com/bananabusdaniel/Parachute#readme). Keep system security protections enabled.
+
+          Standard uses installed Mac voices. For Kokoro and Qwen, build Full from source. Neither edition ships model weights. The accompanying .sha256 file verifies the DMG download.
+          NOTES
+          # A pre-existing tag may point to different source. Never attach a new binary to it.
+          matches=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<<"$matches"; then
+            echo "This release tag already exists. Check the release before retrying." >&2
+            exit 1
+          fi
+          gh release create "$tag" "$image" "$image.sha256" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "ParaShoot $VERSION · Standard preview" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/verify" \
+            --pattern "$image" --pattern "$image.sha256"
+          cmp "$image.sha256" "$RUNNER_TEMP/verify/$image.sha256"
+          (cd "$RUNNER_TEMP/verify" && sha256sum -c "$image.sha256")
