@@ -2,7 +2,7 @@
 
 **Hear what Skydive is doing while you work.** ParaShoot is a Mac menu bar app that speaks short updates in English and Hebrew, including when to look at the screen for a decision.
 
-[Standard Mac preview](https://github.com/bananabusdaniel/Parachute/releases) · [Set up Skydive](#set-up-skydive) · [Build Full or Standard](#build-from-source) · [Upgrade](UPGRADE.md)
+**[Download Standard for Mac · 11.2 MB](https://github.com/bananabusdaniel/Parachute/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg)** · [Release notes](https://github.com/bananabusdaniel/Parachute/releases/tag/v0.2.2-preview) · [Set up Skydive](#set-up-skydive) · [Build Full or Standard](#build-from-source) · [Upgrade](UPGRADE.md)
 
 ## Install on a Mac
 
@@ -12,8 +12,8 @@ Spoken commands require Skydive in ChatGPT for Mac. You can test speech independ
 
 > **Developer preview** · The app in a `-dev.dmg` is ad hoc signed and lacks Apple notarization. If Gatekeeper blocks it, [build from source](#build-from-source) or wait for a notarized release. Leave macOS security protections enabled.
 
-1. Once the Mac build passes, go to [Releases](https://github.com/bananabusdaniel/Parachute/releases) → **v0.2.2-preview** → **Assets** and download the **Standard** `.dmg` for Mac voices. For Kokoro and Qwen, [build Full from source](#build-from-source).
-2. Save the matching `.dmg.sha256` file beside the image. In Terminal, run this command from that folder. Continue only if it prints `OK`.
+1. [Download the Standard DMG](https://github.com/bananabusdaniel/Parachute/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg) for Mac voices. For Kokoro and Qwen, [build Full from source](#build-from-source).
+2. Save the [SHA-256 checksum](https://github.com/bananabusdaniel/Parachute/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg.sha256) beside the disk image. In Terminal, run this command from that folder. Continue only if it prints `OK`.
 
    ```bash
    shasum -a 256 -c ParaShoot-0.2.2-standard-arm64-dev.dmg.sha256
