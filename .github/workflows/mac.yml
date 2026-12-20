@@ -78,7 +78,7 @@ jobs:
     needs: package
     # Only a deliberate release commit or a manual Standard preview can publish.
     if: >-
-      github.repository == 'bananabusdaniel/Parachute' &&
+      github.repository == 'bananabusdaniel/Parashoot' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'push' &&
         github.event.head_commit.message == 'Release ParaShoot 0.2.2 preview' &&
@@ -115,7 +115,7 @@ jobs:
 
           Download the .dmg, open it, drag ParaShoot to Applications and eject the disk image. Open ParaShoot and use the waveform menu to test English and Hebrew and copy the Skydive instructions. Press Control + Option + J for speech input.
 
-          The app is ad-hoc signed. This preview has no Apple notarization and macOS may block it. If blocked, use the [source build instructions](https://github.com/bananabusdaniel/Parachute#readme). Keep system security protections enabled.
+          The app is ad-hoc signed. This preview has no Apple notarization and macOS may block it. If blocked, use the [source build instructions](https://github.com/bananabusdaniel/Parashoot#readme). Keep system security protections enabled.
 
           Standard uses installed Mac voices. For Kokoro and Qwen, build Full from source. Neither edition ships model weights. The accompanying .sha256 file verifies the DMG download.
           NOTES

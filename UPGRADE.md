@@ -4,7 +4,7 @@ The previous build kept the last neural worker until a different neural model ac
 
 ## Install the Standard preview
 
-Use [Releases](https://github.com/bananabusdaniel/Parachute/releases) to find the Standard disk image for Apple Silicon. This preview uses Mac voices. If you rely on Kokoro or Qwen, use the Full source build below. Before switching to Standard, select Mac speech in your existing app.
+Use [Releases](https://github.com/bananabusdaniel/Parashoot/releases) to find the Standard disk image for Apple Silicon. This preview uses Mac voices. If you rely on Kokoro or Qwen, use the Full source build below. Before switching to Standard, select Mac speech in your existing app.
 
 The preview uses ad-hoc signing and has no Apple notarization. If macOS blocks it, keep security settings enabled and build from source. Otherwise, quit the old app, keep a backup, drag the new app into Applications, eject the image and launch ParaShoot. Your local settings and models remain in place.
 
@@ -14,8 +14,8 @@ The preview uses ad-hoc signing and has no Apple notarization. If macOS blocks i
 2. In Terminal, clone into a new folder. If you already have the source open in Terminal, run just the last command.
 
 ```bash
-git clone --branch v0.2.2-preview --depth 1 https://github.com/bananabusdaniel/Parachute.git Parachute-0.2.2
-cd Parachute-0.2.2
+git clone --branch v0.2.2-preview --depth 1 https://github.com/bananabusdaniel/Parashoot.git Parashoot-0.2.2
+cd Parashoot-0.2.2
 bash scripts/first-run.sh full --build-only
 ```
 

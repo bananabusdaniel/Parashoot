@@ -1,8 +1,8 @@
-# Parachute
+# Parashoot
 
 **Hear what Skydive is doing while you work.** ParaShoot is a Mac menu bar app that speaks short updates in English and Hebrew, including when to look at the screen for a decision.
 
-**[Download Standard for Mac · 11.2 MB](https://github.com/bananabusdaniel/Parachute/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg)** · [Release notes](https://github.com/bananabusdaniel/Parachute/releases/tag/v0.2.2-preview) · [Set up Skydive](#set-up-skydive) · [Build Full or Standard](#build-from-source) · [Upgrade](UPGRADE.md)
+**[Download Standard for Mac · 11.2 MB](https://github.com/bananabusdaniel/Parashoot/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg)** · [Release notes](https://github.com/bananabusdaniel/Parashoot/releases/tag/v0.2.2-preview) · [Set up Skydive](#set-up-skydive) · [Build Full or Standard](#build-from-source) · [Upgrade](UPGRADE.md)
 
 ## Install on a Mac
 
@@ -12,8 +12,8 @@ Spoken commands require Skydive in ChatGPT for Mac. You can test speech independ
 
 > **Developer preview** · The app in a `-dev.dmg` is ad hoc signed and lacks Apple notarization. If Gatekeeper blocks it, [build from source](#build-from-source) or wait for a notarized release. Leave macOS security protections enabled.
 
-1. [Download the Standard DMG](https://github.com/bananabusdaniel/Parachute/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg) for Mac voices. For Kokoro and Qwen, [build Full from source](#build-from-source).
-2. Save the [SHA-256 checksum](https://github.com/bananabusdaniel/Parachute/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg.sha256) beside the disk image. In Terminal, run this command from that folder. Continue only if it prints `OK`.
+1. [Download the Standard DMG](https://github.com/bananabusdaniel/Parashoot/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg) for Mac voices. For Kokoro and Qwen, [build Full from source](#build-from-source).
+2. Save the [SHA-256 checksum](https://github.com/bananabusdaniel/Parashoot/releases/download/v0.2.2-preview/ParaShoot-0.2.2-standard-arm64-dev.dmg.sha256) beside the disk image. In Terminal, run this command from that folder. Continue only if it prints `OK`.
 
    ```bash
    shasum -a 256 -c ParaShoot-0.2.2-standard-arm64-dev.dmg.sha256
@@ -62,8 +62,8 @@ In Auto mode, Hebrew always uses a Mac voice. ParaShoot prepares the next phrase
 Use an Apple Silicon shell running natively, Apple Command Line Tools (`xcode-select --install` if needed), arm64 Python 3.12 (`brew install python@3.12` with Homebrew) and internet access for build dependencies.
 
 ```bash
-git clone https://github.com/bananabusdaniel/Parachute.git
-cd Parachute
+git clone https://github.com/bananabusdaniel/Parashoot.git
+cd Parashoot
 ```
 
 Quit any running copy, then choose **one** command.

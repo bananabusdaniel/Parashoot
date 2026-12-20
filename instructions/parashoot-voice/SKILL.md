@@ -13,7 +13,7 @@ In each new conversation assume narration is off. Keep working and answer on scr
 
 ## Recognize the user’s intent
 
-Match natural phrasing, ignoring capitalization, punctuation and common speech recognition variations of ParaShoot such as “parachute”. Require clear intent to control this app. A model named in an activation request takes priority over the generic on command. The word “model” is optional.
+Match natural phrasing, ignoring capitalization, punctuation and common speech recognition variations of ParaShoot. Require clear intent to control this app. A model named in an activation request takes priority over the generic on command. The word “model” is optional.
 
 | Spoken request | Send to ParaShoot | Effect |
 | --- | --- | --- |
